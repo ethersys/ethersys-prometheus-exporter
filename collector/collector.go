@@ -24,6 +24,8 @@ type RessourcesCollector struct {
 	PythonCPU           *prometheus.Desc
 	RedisMemory         *prometheus.Desc
 	RedisCPU            *prometheus.Desc
+	ValkeyMemory        *prometheus.Desc
+	ValkeyCPU           *prometheus.Desc
 	GunicornMemory      *prometheus.Desc
 	GunicornCPU         *prometheus.Desc
 	VarnishMemory       *prometheus.Desc
@@ -42,6 +44,7 @@ var (
 		"phpcgi": "bin/php-cgi",
 		"python": "bin/python ",
 		"redis": "redis-server ",
+		"valkey": "valkey-server ",
 		"gunicorn": "gunicorn",
 		"varnish": "varnishd ",
 		"uwsgi": "uwsgi" }
@@ -121,6 +124,14 @@ func NewRessourcesCollector() *RessourcesCollector {
 			"Shows CPU usage by Redis",
 			nil, nil,
 		),
+		ValkeyMemory: prometheus.NewDesc("ethersys_pod_valkey_memstats",
+			"Shows the Memory used by Valkey",
+			nil, nil,
+		),
+		ValkeyCPU: prometheus.NewDesc("ethersys_pod_valkey_cpustats",
+			"Shows CPU usage by Valkey",
+			nil, nil,
+		),
 		GunicornMemory: prometheus.NewDesc("ethersys_pod_gunicorn_memstats",
 			"Shows the Memory used by Gunicorn",
 			nil, nil,
@@ -167,6 +178,8 @@ func (collector *RessourcesCollector) Describe(ch chan<- *prometheus.Desc) {
 	ch <- collector.PythonCPU
 	ch <- collector.RedisMemory
 	ch <- collector.RedisCPU
+	ch <- collector.ValkeyMemory
+	ch <- collector.ValkeyCPU
 	ch <- collector.GunicornMemory
 	ch <- collector.GunicornCPU
 	ch <- collector.VarnishMemory
@@ -194,6 +207,8 @@ func (collector *RessourcesCollector) Collect(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(collector.PythonCPU, prometheus.GaugeValue, script.UsedCPU(programs["python"]))
 	ch <- prometheus.MustNewConstMetric(collector.RedisMemory, prometheus.GaugeValue, script.UsedMemory(programs["redis"]))
 	ch <- prometheus.MustNewConstMetric(collector.RedisCPU, prometheus.GaugeValue, script.UsedCPU(programs["redis"]))
+	ch <- prometheus.MustNewConstMetric(collector.ValkeyMemory, prometheus.GaugeValue, script.UsedMemory(programs["valkey"]))
+	ch <- prometheus.MustNewConstMetric(collector.ValkeyCPU, prometheus.GaugeValue, script.UsedCPU(programs["valkey"]))
 	ch <- prometheus.MustNewConstMetric(collector.GunicornMemory, prometheus.GaugeValue, script.UsedMemory(programs["gunicorn"]))
 	ch <- prometheus.MustNewConstMetric(collector.GunicornCPU, prometheus.GaugeValue, script.UsedCPU(programs["gunicorn"]))
 	ch <- prometheus.MustNewConstMetric(collector.VarnishMemory, prometheus.GaugeValue, script.UsedMemory(programs["varnish"]))
