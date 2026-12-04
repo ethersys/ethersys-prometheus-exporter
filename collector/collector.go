@@ -35,19 +35,19 @@ type RessourcesCollector struct {
 }
 
 var (
-	programs = map[string]string{
-		"apache": "bin/apache ",
-		"java": "bin/java ",
-		"node": "node ",
-		"npm": "npm ",
-		"php": "bin/php ",
-		"phpcgi": "bin/php-cgi",
-		"python": "bin/python ",
-		"redis": "redis-server ",
-		"valkey": "valkey-server ",
-		"gunicorn": "gunicorn",
-		"varnish": "varnishd ",
-		"uwsgi": "uwsgi" }
+	programs = map[string][]string{
+		"apache": {"bin/apache "},
+		"java": {"bin/java "},
+		"node": {"node ", "next-server"},
+		"npm": {"npm "},
+		"php": {"bin/php "},
+		"phpcgi": {"bin/php-cgi"},
+		"python": {"bin/python "},
+		"redis": {"redis-server "},
+		"valkey": {"valkey-server "},
+		"gunicorn": {"gunicorn"},
+		"varnish": {"varnishd "},
+		"uwsgi": {"uwsgi"} }
 )
 
 func NewRessourcesCollector() *RessourcesCollector {

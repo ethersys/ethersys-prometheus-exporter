@@ -26,19 +26,19 @@ func ProcessesExcludeFilter(processesList []string) ([]*process.Process, error) 
 	return ret, nil
 }
 
-func ProcessFilter(processname string) ([]*process.Process, error) {
+func ProcessFilter(terms []string) ([]*process.Process, error) {
 	var ret []*process.Process
 	processes, _ := process.Processes()
 	for _, proc := range processes {
 		cmd, _ := proc.Cmdline()
-		if strings.Contains( cmd, processname) {
+		if ListContains(terms, cmd) {
 			ret = append(ret, proc)
 		}
 	}
 	return ret, nil
 }
 
-func UsedMemory(soft string) float64 {
+func UsedMemory(soft []string) float64 {
 	var ret float64 = 0
 	var val float64
 	var err error
@@ -56,7 +56,7 @@ func UsedMemory(soft string) float64 {
 	return ret
 }
 
-func UsedCPU(soft string) float64 {
+func UsedCPU(soft []string) float64 {
 	var ret float64 = 0
 	var val float64
 	processes, _ := ProcessFilter(soft)
@@ -67,14 +67,14 @@ func UsedCPU(soft string) float64 {
 	return ret
 }
 
-func UnmonitoredMemory(programs map[string]string) float64 {
+func UnmonitoredMemory(programs map[string][]string) float64 {
 	var ret float64 = 0
 	var val float64
 	var err error
 	var memoryMapsStats *[]process.MemoryMapsStat
 	var to_exclude []string
 	for  _, program := range programs {
-		to_exclude = append(to_exclude, program)
+		to_exclude = append(to_exclude, program...)
 	}
 	processes, _ := ProcessesExcludeFilter(to_exclude)
 	for _, proc := range processes {
@@ -89,12 +89,12 @@ func UnmonitoredMemory(programs map[string]string) float64 {
 	return ret
 }
 
-func UnmonitoredCPU(programs map[string]string) float64 {
+func UnmonitoredCPU(programs map[string][]string) float64 {
 	var ret float64 = 0
 	var val float64
 	var to_exclude []string
 	for  _, program := range programs {
-		to_exclude = append(to_exclude, program)
+		to_exclude = append(to_exclude, program...)
 	}
 	processes, _ := ProcessesExcludeFilter(to_exclude)
 	for _, proc := range processes {
